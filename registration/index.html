@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Online Registration Form</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+
+<body>
+  <main class="container">
+    <h1>Registration Form</h1>
+
+    <form id="regForm" method="post" action="../server/submit.php">
+      <div class="row">
+        <label>Full Name *</label>
+        <input type="text" name="fullname" id="fullname" required />
+      </div>
+
+      <div class="row">
+        <label>Email *</label>
+        <input type="email" name="email" id="email" required />
+      </div>
+
+      <div class="row">
+        <label>Phone *</label>
+        <input type="tel" name="phone" id="phone" required />
+      </div>
+
+      <div class="row">
+        <label>Course</label>
+        <select name="course">
+          <option value="Computer Science">Computer Science</option>
+          <option value="Mechanical">Mechanical</option>
+          <option value="Electronics">Electronics</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label>Date of Birth</label>
+        <input type="date" name="dob" />
+      </div>
+
+      <div class="row">
+        <label>Address</label>
+        <textarea name="address" rows="3"></textarea>
+      </div>
+
+      <div class="row">
+        <label><input type="checkbox" id="agree" name="agree" value="yes"> I agree *</label>
+      </div>
+
+      <button type="submit">Submit</button>
+    </form>
+
+    <div id="message" class="hidden"></div>
+  </main>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

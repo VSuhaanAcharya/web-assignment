@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>V SUHAAN ACHARYA | Portfolio</title>
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+
+    <!-- jsPDF and html2canvas for PDF download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        dark: '#1E293B',
+                        light: '#F8FAFC'
+                    },
+                    animation: {
+                        'spin-slow': 'spin 8s linear infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .nav-link { position: relative; }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -2px;
+            left: 0;
+            background-color: currentColor;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after { width: 100%; }
+
+        .project-card { transition: transform 0.3s, box-shadow 0.3s; }
+        .project-card:hover { transform: translateY(-5px); }
+
+        .skill-bar { transition: width 1.5s ease-in-out; }
+
+        .dark .skill-bar-bg { background-color: #334155; }
+        .dark .skill-bar-fill { background-color: #3B82F6; }
+        .light .skill-bar-bg { background-color: #E2E8F0; }
+        .light .skill-bar-fill { background-color: #10B981; }
+
+        /* Page routing style (hidden by default) */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* Resume print-friendly adjustments */
+        @media print {
+            body { background: white; color: black; }
+            .no-print { display: none !important; }
+        }
+
+        /* Make resume look more like a print document on screen */
+        .resume-card { max-width: 900px; margin: 0 auto; }
+    </style>
+</head>
+<body class="bg-light text-gray-800 dark:bg-dark dark:text-gray-100">
+
+<!-- ========================= Header/Navigation ========================= -->
+<header class="fixed w-full z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md shadow-sm no-print">
+    <div class="container mx-auto px-6 py-4">
+        <div class="flex justify-between items-center">
+            <a href="?page=home" id="brand" class="text-2xl font-bold text-primary dark:text-secondary">V S.</a>
+
+            <button id="mobile-menu-button" class="md:hidden focus:outline-none">
+                <i class="fas fa-bars text-xl"></i>
+            </button>
+
+            <nav id="main-nav" class="hidden md:flex space-x-6 items-center">
+                <!-- Use ?page= for routing; internal sections are on page-home -->
+                <a href="?page=home" class="nav-link">Home</a>
+                <a href="?page=about" class="nav-link">About</a>
+                <a href="?page=skills" class="nav-link">Skills</a>
+                <a href="?page=projects" class="nav-link">Projects</a>
+                <a href="?page=contact" class="nav-link">Contact</a>
+                <a href="?page=resume" class="nav-link font-semibold text-primary dark:text-secondary">Resume</a>
+                <a href="?page=biodata" class="nav-link font-semibold text-primary dark:text-secondary">Bio-Data</a>
+            </nav>
+
+            <div class="hidden md:flex items-center space-x-4">
+                <button id="theme-toggle" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700" aria-label="Toggle theme">
+                    <i class="fas fa-moon dark:hidden"></i>
+                    <i class="fas fa-sun hidden dark:inline"></i>
+                </button>
+                <a href="?page=contact" class="bg-primary hover:bg-blue-600 text-white px-4 py-2 rounded-full transition">Hire Me</a>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden mt-4">
+            <div class="flex flex-col space-y-3">
+                <a href="?page=home" class="nav-link block py-2">Home</a>
+                <a href="?page=about" class="nav-link block py-2">About</a>
+                <a href="?page=skills" class="nav-link block py-2">Skills</a>
+                <a href="?page=projects" class="nav-link block py-2">Projects</a>
+                <a href="?page=contact" class="nav-link block py-2">Contact</a>
+                <a href="?page=resume" class="nav-link block py-2 font-semibold text-primary">Resume</a>
+                <a href="?page=biodata" class="nav-link block py-2 font-semibold text-primary">Bio-Data</a>
+
+                <div class="flex items-center justify-between pt-2">
+                    <button id="theme-toggle-mobile" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700">
+                        <i class="fas fa-moon dark:hidden"></i>
+                        <i class="fas fa-sun hidden dark:inline"></i>
+                    </button>
+                    <a href="?page=contact" class="bg-primary hover:bg-blue-600 text-white px-4 py-2 rounded-full transition">Hire Me</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- ========================= Pages (Routing) ========================= -->
+<main id="app" class="pt-20">
+    <!-- HOME PAGE -->
+    <section id="page-home" class="page active">
+        <section id="home" class="min-h-screen flex items-center pt-20">
+            <div class="container mx-auto px-6 py-16 md:py-24">
+                <div class="flex flex-col md:flex-row items-center">
+                    <div class="md:w-1/2 mb-12 md:mb-0">
+                        <h1 class="text-4xl md:text-6xl font-bold mb-4">Hi, I'm <span class="text-primary dark:text-secondary">V SUHAAN ACHARYA</span></h1>
+                        <h2 class="text-2xl md:text-3xl font-semibold mb-6">Computer Science Engineering Student</h2>
+                        <p class="text-lg mb-8 max-w-lg">Motivated and enthusiastic Computer Science Engineering student with a strong interest in software development, database systems, and AI. Passionate about learning new technologies, developing real-world solutions, and continuously improving technical and problem-solving skills.</p>
+                        <div class="flex space-x-4">
+                            <a href="?page=projects" class="bg-primary hover:bg-blue-600 text-white px-6 py-3 rounded-full transition">View Work</a>
+                            <a href="?page=contact" class="border-2 border-primary text-primary hover:bg-primary hover:text-white px-6 py-3 rounded-full transition">Contact Me</a>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2 flex justify-center">
+                        <div class="relative w-64 h-64 md:w-80 md:h-80">
+                            <div class="absolute inset-0 bg-primary dark:bg-secondary rounded-full opacity-20 animate-pulse"></div>
+                            <div class="absolute inset-4 bg-primary dark:bg-secondary rounded-full opacity-30 animate-pulse"></div>
+                            <div class="absolute inset-8 bg-primary dark:bg-secondary rounded-full opacity-40 animate-pulse"></div>
+                            <img src="suh-photo.png" alt="V Suhaan Acharya" class="relative w-full h-full rounded-full object-cover border-4 border-white dark:border-gray-800 shadow-xl animate-float">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About -->
+        <section id="about" class="py-20 bg-gray-100 dark:bg-gray-800">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl font-bold text-center mb-12">About <span class="text-primary dark:text-secondary">Me</span></h2>
+
+                <div class="flex flex-col md:flex-row items-center">
+                    <div class="md:w-1/3 mb-8 md:mb-0 flex justify-center">
+                        <div class="relative w-64 h-64">
+                            <div class="absolute -inset-4 bg-primary dark:bg-secondary rounded-full opacity-20 animate-spin-slow"></div>
+                            <img src="suh-photo.png" alt="V Suhaan Acharya" class="relative w-full h-full rounded-full object-cover border-4 border-white dark:border-gray-800 shadow-lg">
+                        </div>
+                    </div>
+
+                    <div class="md:w-2/3 md:pl-12">
+                        <h3 class="text-2xl font-semibold mb-4">Who am I?</h3>
+                        <p class="mb-6">Motivated and enthusiastic Computer Science Engineering student with a strong interest in software development, database systems, and AI. Passionate about learning new technologies, developing real-world solutions, and continuously improving technical and problem-solving skills.</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                            <div class="flex items-start">
+                                <div class="mr-4 mt-1 text-primary dark:text-secondary"><i class="fas fa-user-tie text-xl"></i></div>
+                                <div><h4 class="font-semibold">Name</h4><p>V SUHAAN ACHARYA</p></div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="mr-4 mt-1 text-primary dark:text-secondary"><i class="fas fa-envelope text-xl"></i></div>
+                                <div><h4 class="font-semibold">Email</h4><p>vsuhaanacharya2005@gmail.com</p></div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="mr-4 mt-1 text-primary dark:text-secondary"><i class="fas fa-phone-alt text-xl"></i></div>
+                                <div><h4 class="font-semibold">Phone</h4><p>+91 98765 43210</p></div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="mr-4 mt-1 text-primary dark:text-secondary"><i class="fas fa-map-marker-alt text-xl"></i></div>
+                                <div><h4 class="font-semibold">Location</h4><p>Manipal, Karnataka, India</p></div>
+                            </div>
+                        </div>
+
+                        <div class="flex space-x-4">
+                            <a href="https://github.com/VSuhaanAcharya" target="_blank" class="w-10 h-10 flex items-center justify-center bg-gray-200 dark:bg-gray-700 rounded-full hover:bg-primary hover:text-white transition"><i class="fab fa-github"></i></a>
+                            <a href="https://linkedin.com/in/v-suhaan-acharya-320b65344" target="_blank" class="w-10 h-10 flex items-center justify-center bg-gray-200 dark:bg-gray-700 rounded-full hover:bg-blue-600 hover:text-white transition"><i class="fab fa-linkedin-in"></i></a>
+                            <a href="#" class="w-10 h-10 flex items-center justify-center bg-gray-200 dark:bg-gray-700 rounded-full hover:bg-blue-400 hover:text-white transition"><i class="fab fa-twitter"></i></a>
+                            <a href="#" class="w-10 h-10 flex items-center justify-center bg-gray-200 dark:bg-gray-700 rounded-full hover:bg-pink-600 hover:text-white transition"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Skills -->
+        <section id="skills" class="py-20">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl font-bold text-center mb-4">My <span class="text-primary dark:text-secondary">Skills</span></h2>
+                <p class="text-center mb-12 max-w-2xl mx-auto">I've worked with a variety of technologies in the web development world. Here are some of my core competencies.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-xl font-semibold mb-6">Technical Skills</h3>
+                        <div class="space-y-6">
+                            <div>
+                                <div class="flex justify-between mb-2"><span>Python</span><span>95%</span></div>
+                                <div class="skill-bar-bg h-2 rounded-full"><div class="skill-bar-fill h-full rounded-full" style="width: 95%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2"><span>C</span><span>88%</span></div>
+                                <div class="skill-bar-bg h-2 rounded-full"><div class="skill-bar-fill h-full rounded-full" style="width: 88%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2"><span>Java</span><span>80%</span></div>
+                                <div class="skill-bar-bg h-2 rounded-full"><div class="skill-bar-fill h-full rounded-full" style="width: 80%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2"><span>MySQL</span><span>85%</span></div>
+                                <div class="skill-bar-bg h-2 rounded-full"><div class="skill-bar-fill h-full rounded-full" style="width: 85%"></div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-semibold mb-6">Professional Skills</h3>
+                        <div class="space-y-6">
+                            <div>
+                                <div class="flex justify-between mb-2"><span>Communication</span><span>90%</span></div>
+                                <div class="skill-bar-bg h-2 rounded-full"><div class="skill-bar-fill h-full rounded-full" style="width: 90%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2"><span>Teamwork</span><span>85%</span></div>
+                                <div class="skill-bar-bg h-2 rounded-full"><div class="skill-bar-fill h-full rounded-full" style="width: 85%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2"><span>Problem Solving</span><span>95%</span></div>
+                                <div class="skill-bar-bg h-2 rounded-full"><div class="skill-bar-fill h-full rounded-full" style="width: 95%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2"><span>Adaptability</span><span>85%</span></div>
+                                <div class="skill-bar-bg h-2 rounded-full"><div class="skill-bar-fill h-full rounded-full" style="width: 85%"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-16">
+                    <h3 class="text-xl font-semibold mb-6 text-center">Technologies I Work With</h3>
+                    <div class="flex flex-wrap justify-center gap-6">
+                        <div class="w-16 h-16 flex items-center justify-center bg-white dark:bg-gray-700 rounded-lg shadow-md hover:shadow-lg transition">
+                            <i class="fab fa-python text-3xl text-yellow-600"></i>
+                        </div>
+                        <div class="w-16 h-16 flex items-center justify-center bg-white dark:bg-gray-700 rounded-lg shadow-md hover:shadow-lg transition">
+                            <i class="fab fa-html5 text-3xl text-orange-500"></i>
+                        </div>
+                        <div class="w-16 h-16 flex items-center justify-center bg-white dark:bg-gray-700 rounded-lg shadow-md hover:shadow-lg transition">
+                            <i class="fab fa-css3-alt text-3xl text-blue-500"></i>
+                        </div>
+                        <div class="w-16 h-16 flex items-center justify-center bg-white dark:bg-gray-700 rounded-lg shadow-md hover:shadow-lg transition">
+                            <i class="fas fa-database text-3xl text-blue-600"></i>
+                        </div>
+                        <div class="w-16 h-16 flex items-center justify-center bg-white dark:bg-gray-700 rounded-lg shadow-md hover:shadow-lg transition">
+                            <i class="fas fa-project-diagram text-3xl text-indigo-600"></i>
+                        </div>
+                        <div class="w-16 h-16 flex items-center justify-center bg-white dark:bg-gray-700 rounded-lg shadow-md hover:shadow-lg transition">
+                            <i class="fas fa-code text-3xl text-green-500"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects -->
+        <section id="projects" class="py-20 bg-gray-100 dark:bg-gray-800">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl font-bold text-center mb-4">My <span class="text-primary dark:text-secondary">Projects</span></h2>
+                <p class="text-center mb-12 max-w-2xl mx-auto">Here are some of my recent projects. Each one was built to solve a specific problem or explore new technologies.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Project 1 -->
+                    <div class="project-card bg-white dark:bg-gray-700 rounded-xl overflow-hidden shadow-md hover:shadow-xl">
+                        <div class="h-48 overflow-hidden">
+                            <img src="https://i0.wp.com/www.lovelycoding.org/wp-content/uploads/2022/09/Library-Management-System.webp?fit=640%2C427&ssl=1" alt="Library Management System" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold mb-2">Library Management System</h3>
+                            <p class="text-gray-600 dark:text-gray-300 mb-4">Developed a modular and scalable system to manage books, members, and transactions. Focused on real-world DBMS concepts with CRUD operations and a user-friendly Streamlit interface.</p>
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs px-3 py-1 rounded-full">Python</span>
+                                <span class="bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs px-3 py-1 rounded-full">MySQL</span>
+                                <span class="bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200 text-xs px-3 py-1 rounded-full">Streamlit</span>
+                            </div>
+                            <div class="flex space-x-3">
+                                <a href="#" class="text-primary dark:text-secondary hover:underline">Demo/Notes</a>
+                                <a href="https://github.com/VSuhaanAcharya" target="_blank" class="text-primary dark:text-secondary hover:underline">Source Code</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Project 2 -->
+                    <div class="project-card bg-white dark:bg-gray-700 rounded-xl overflow-hidden shadow-md hover:shadow-xl">
+                        <div class="h-48 overflow-hidden">
+                            <img src="https://repository-images.githubusercontent.com/182525249/aadd7a80-54fe-11eb-9872-ccd06b8789b6" alt="Simple Quiz Program" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold mb-2">Simple Quiz Program</h3>
+                            <p class="text-gray-600 dark:text-gray-300 mb-4">Built a web-based quiz program with interactive questions and live score tracking. Integrated APIs for dynamic question fetching and used SQL for persistent storage.</p>
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs px-3 py-1 rounded-full">Java</span>
+                                <span class="bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 text-xs px-3 py-1 rounded-full">HTML/CSS</span>
+                                <span class="bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs px-3 py-1 rounded-full">SQL</span>
+                            </div>
+                            <div class="flex space-x-3">
+                                <a href="#" class="text-primary dark:text-secondary hover:underline">Live Demo</a>
+                                <a href="https://github.com/VSuhaanAcharya" target="_blank" class="text-primary dark:text-secondary hover:underline">Source Code</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Project 3 -->
+                    <div class="project-card bg-white dark:bg-gray-700 rounded-xl overflow-hidden shadow-md hover:shadow-xl">
+                        <div class="h-48 overflow-hidden">
+                            <img src="https://cdn.dribbble.com/userupload/10070918/file/original-1446873ba2837121989295d21684593a.jpg?resize=1600x1200&vertical=center" alt="AI-Powered Preventive Health Dashboard" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold mb-2">AI-Powered Preventive Health Dashboard</h3>
+                            <p class="text-gray-600 dark:text-gray-300 mb-4">A dashboard leveraging basic AI/ML concepts to provide preventive health insights and visualizations. (Project in progress — focuses on data visualization and predictive indicators.)</p>
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs px-3 py-1 rounded-full">Python</span>
+                                <span class="bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 text-xs px-3 py-1 rounded-full">OpenCV (basic)</span>
+                                <span class="bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200 text-xs px-3 py-1 rounded-full">Data Viz</span>
+                            </div>
+                            <div class="flex space-x-3">
+                                <a href="#" class="text-primary dark:text-secondary hover:underline">Project Notes</a>
+                                <a href="https://github.com/VSuhaanAcharya" target="_blank" class="text-primary dark:text-secondary hover:underline">Source Code</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-12">
+                    <a href="#" class="inline-flex items-center px-6 py-3 border border-primary text-primary dark:text-secondary rounded-full hover:bg-primary hover:text-white transition">
+                        View All Projects
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact -->
+        <section id="contact" class="py-20">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl font-bold text-center mb-4">Get In <span class="text-primary dark:text-secondary">Touch</span></h2>
+                <p class="text-center mb-12 max-w-2xl mx-auto">Have a project in mind or want to discuss potential opportunities? Feel free to reach out!</p>
+
+                <div class="flex flex-col md:flex-row gap-12">
+                    <div class="md:w-1/2">
+                        <form id="contact-form" class="space-y-6">
+                            <div>
+                                <label for="name" class="block mb-2 font-medium">Your Name</label>
+                                <input type="text" id="name" class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-secondary focus:border-transparent bg-white dark:bg-gray-700" required>
+                            </div>
+                            <div>
+                                <label for="email" class="block mb-2 font-medium">Email Address</label>
+                                <input type="email" id="email" class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-secondary focus:border-transparent bg-white dark:bg-gray-700" required>
+                            </div>
+                            <div>
+                                <label for="subject" class="block mb-2 font-medium">Subject</label>
+                                <input type="text" id="subject" class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-secondary focus:border-transparent bg-white dark:bg-gray-700" required>
+                            </div>
+                            <div>
+                                <label for="message" class="block mb-2 font-medium">Message</label>
+                                <textarea id="message" rows="5" class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-secondary focus:border-transparent bg-white dark:bg-gray-700" required></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-primary hover:bg-blue-600 text-white px-6 py-3 rounded-lg transition">Send Message</button>
+                        </form>
+                    </div>
+
+                    <div class="md:w-1/2">
+                        <div class="bg-white dark:bg-gray-700 p-8 rounded-xl shadow-md h-full">
+                            <h3 class="text-xl font-semibold mb-6">Contact Information</h3>
+
+                            <div class="space-y-6">
+                                <div class="flex items-start">
+                                    <div class="mr-4 mt-1 text-primary dark:text-secondary"><i class="fas fa-map-marker-alt text-xl"></i></div>
+                                    <div><h4 class="font-medium">Location</h4><p class="text-gray-600 dark:text-gray-300">Manipal, Karnataka, India</p></div>
+                                </div>
+
+                                <div class="flex items-start">
+                                    <div class="mr-4 mt-1 text-primary dark:text-secondary"><i class="fas fa-envelope text-xl"></i></div>
+                                    <div><h4 class="font-medium">Email</h4><p class="text-gray-600 dark:text-gray-300">vsuhaanacharya2005@gmail.com</p></div>
+                                </div>
+
+                                <div class="flex items-start">
+                                    <div class="mr-4 mt-1 text-primary dark:text-secondary"><i class="fas fa-phone-alt text-xl"></i></div>
+                                    <div><h4 class="font-medium">Phone</h4><p class="text-gray-600 dark:text-gray-300">+91 98765 43210</p></div>
+                                </div>
+
+                                <div class="flex items-start">
+                                    <div class="mr-4 mt-1 text-primary dark:text-secondary"><i class="fas fa-clock text-xl"></i></div>
+                                    <div><h4 class="font-medium">Working Hours</h4><p class="text-gray-600 dark:text-gray-300">Monday - Friday: 9am - 5pm</p></div>
+                                </div>
+                            </div>
+
+                            <div class="mt-8">
+                                <h4 class="font-medium mb-4">Follow Me</h4>
+                                <div class="flex space-x-4">
+                                    <a href="https://github.com/VSuhaanAcharya" target="_blank" class="w-10 h-10 flex items-center justify-center bg-gray-100 dark:bg-gray-600 rounded-full hover:bg-primary hover:text-white transition"><i class="fab fa-github"></i></a>
+                                    <a href="https://linkedin.com/in/v-suhaan-acharya-320b65344" target="_blank" class="w-10 h-10 flex items-center justify-center bg-gray-100 dark:bg-gray-600 rounded-full hover:bg-blue-600 hover:text-white transition"><i class="fab fa-linkedin-in"></i></a>
+                                    <a href="#" class="w-10 h-10 flex items-center justify-center bg-gray-100 dark:bg-gray-600 rounded-full hover:bg-blue-400 hover:text-white transition"><i class="fab fa-twitter"></i></a>
+                                    <a href="#" class="w-10 h-10 flex items-center justify-center bg-gray-100 dark:bg-gray-600 rounded-full hover:bg-pink-600 hover:text-white transition"><i class="fab fa-instagram"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </section>
+
+    <!-- ========================= RESUME PAGE (View) ========================= -->
+    <section id="page-resume" class="page">
+        <div class="container mx-auto px-6 py-12">
+            <div class="flex items-center justify-between mb-6">
+                <h1 class="text-4xl font-bold text-primary">Resume</h1>
+                <div class="space-x-3 no-print">
+                    <button id="download-resume" class="px-5 py-2 bg-primary text-white rounded-lg hover:bg-blue-600 transition"><i class="fas fa-download mr-2"></i>Download Resume (PDF)</button>
+                    <a href="?page=home" class="px-5 py-2 border border-primary text-primary rounded-lg hover:bg-primary hover:text-white transition">Back to Site</a>
+                </div>
+            </div>
+
+            <div id="resume-content" class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow resume-card">
+                <!-- Header -->
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h2 class="text-2xl font-semibold">V SUHAAN ACHARYA</h2>
+                        <p class="mt-1 text-sm text-gray-700 dark:text-gray-300">Computer Science Engineering Student</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-medium">+91 98765 43210</p>
+                        <p class="text-sm"><a href="mailto:vsuhaanacharya2005@gmail.com" class="hover:underline">vsuhaanacharya2005@gmail.com</a></p>
+                        <p class="text-sm">Manipal, Karnataka</p>
+                    </div>
+                </div>
+
+                <hr class="my-6">
+
+                <!-- Objective -->
+                <div>
+                    <h3 class="font-semibold text-lg">Career Objective</h3>
+                    <p class="mt-2 text-sm">Aspiring Computer Science Engineer seeking internship/placement opportunities to contribute strong programming, database and problem-solving skills. Keen to apply classroom learning in real-world projects and grow within a collaborative team environment.</p>
+                </div>
+
+                <!-- Education -->
+                <div class="mt-6">
+                    <h3 class="font-semibold text-lg">Education</h3>
+                    <div class="mt-3 space-y-2 text-sm">
+                        <div>
+                            <p><strong>B.E. Computer Science Engineering</strong>  Shri Madhwa Vadiraja Institute of Technology & Management (SMVITM), Vishwottama Nagar, Bantakal, Udupi</p>
+                            <p>Relevant Coursework: Data Structures, DBMS, Operating Systems, Computer Networks, AI/ML basics</p>
+                        </div>
+                        <div>
+                            <p><strong>Senior Secondary (12th)</strong> —Mahatma Gandhi Memorial College ,Year-2023 — Percentage-92%</p>
+                        </div>
+                        <div>
+                            <p><strong>Secondary (10th)</strong> — GCHS,Volakadu,Udupi, Year-2021 — Percentage-92%</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Technical Skills -->
+                <div class="mt-6">
+                    <h3 class="font-semibold text-lg">Technical Skills</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-3 text-sm">
+                        <span class="inline-block bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded">Python</span>
+                        <span class="inline-block bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded">C</span>
+                        <span class="inline-block bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded">Java</span>
+                        <span class="inline-block bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded">MySQL</span>
+                        <span class="inline-block bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded">HTML/CSS</span>
+                        <span class="inline-block bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded">JavaScript</span>
+                        <span class="inline-block bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded">Streamlit</span>
+                        <span class="inline-block bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded">OpenCV (basic)</span>
+                    </div>
+                </div>
+
+                <!-- Projects -->
+                <div class="mt-6">
+                    <h3 class="font-semibold text-lg">Projects</h3>
+                    <div class="mt-3 space-y-3 text-sm">
+                        <div>
+                            <strong>Library Management System</strong> — Modular system built using Python and MySQL with a Streamlit UI. Implemented CRUD operations, search, and borrowing transactions.
+                        </div>
+                        <div>
+                            <strong>Quiz Web Application</strong> — Web-based quiz system using Java, HTML/CSS, and SQL backend. Dynamic questions and score tracking with persistent storage.
+                        </div>
+                        <div>
+                            <strong>AI-Powered Preventive Health Dashboard</strong> — Data visualizations and predictive indicators using Python and plotting libraries. (Work in progress)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Achievements & Co-curricular -->
+                <div class="mt-6">
+                    <h3 class="font-semibold text-lg">Achievements & Co-curricular</h3>
+                    <ul class="list-disc ml-6 mt-2 text-sm">
+                        <li>Active member of Code Troopers Club — organized workshops & technical talks.</li>
+                        <li>Participated in inter-college coding competitions and hackathons.</li>
+                    </ul>
+                </div>
+
+                <!-- Strengths & Hobbies -->
+                <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="font-semibold text-lg">Strengths</h3>
+                        <ul class="list-disc ml-6 mt-2 text-sm">
+                            <li>Quick learner</li>
+                            <li>Problem solving</li>
+                            <li>Team player</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-lg">Hobbies</h3>
+                        <ul class="list-disc ml-6 mt-2 text-sm">
+                            <li>Coding small projects</li>
+                            <li>Reading tech blogs</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- References -->
+                <div class="mt-6 text-sm">
+                    <h3 class="font-semibold text-lg">References</h3>
+                    <p class="mt-2">Available on request.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================= BIO-DATA PAGE ========================= -->
+    <section id="page-biodata" class="page">
+        <div class="container mx-auto px-6 py-12">
+            <div class="flex items-center justify-between mb-6">
+                <h1 class="text-4xl font-bold text-primary">Bio-Data</h1>
+                <div class="no-print">
+                    <a href="?page=home" class="px-5 py-2 border border-primary text-primary rounded-lg hover:bg-primary hover:text-white transition">Back to Site</a>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow max-w-3xl mx-auto">
+                <h2 class="text-2xl font-semibold">Personal Details</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 text-sm">
+                    <div><strong>Name:</strong> V Suhaan Acharya</div>
+                    <div><strong>Father's Name:</strong> —</div>
+                    <div><strong>Date of Birth:</strong> —</div>
+                    <div><strong>Gender:</strong> Male</div>
+                    <div><strong>Marital Status:</strong> Unmarried</div>
+                    <div><strong>Nationality:</strong> Indian</div>
+                    <div><strong>Languages Known:</strong> English, Kannada, Hindi</div>
+                    <div><strong>Religion:</strong> —</div>
+                </div>
+
+                <hr class="my-6">
+
+                <h3 class="font-semibold">Contact</h3>
+                <div class="mt-3 text-sm">
+                    <p><strong>Address:</strong> Manipal, Karnataka, India</p>
+                    <p><strong>Phone:</strong> +91 98765 43210</p>
+                    <p><strong>Email:</strong> <a href="mailto:vsuhaanacharya2005@gmail.com" class="hover:underline">vsuhaanacharya2005@gmail.com</a></p>
+                </div>
+
+                <hr class="my-6">
+
+                <h3 class="font-semibold">Education</h3>
+                <div class="mt-3 text-sm space-y-2">
+                    <div><strong>B.E. Computer Science Engineering</strong> — Shri Madhwa Vadiraja Institute of Technology & Management (SMVITM), Vishwottama Nagar, Bantakal, Udupi (Expected graduation: 2027)</div>
+                    <div><strong>Senior Secondary (12th):</strong> -Mahatma Gandhi Memorial College ,Year-2023 — Percentage-92%</div>
+                    <div><strong>Secondary (10th):</strong> — GCHS,Volakadu,Udupi, Year-2021 — Percentage-92%</div>
+                </div>
+
+                <hr class="my-6">
+
+                <h3 class="font-semibold">Skills & Interests</h3>
+                <p class="mt-3 text-sm">Python, C, Java, MySQL, Web development (HTML/CSS/JS), AI basics, Problem solving</p>
+
+                <hr class="my-6">
+
+                <h3 class="font-semibold">Declaration</h3>
+                <p class="mt-3 text-sm">I hereby declare that the information provided above is true to the best of my knowledge and belief.</p>
+
+                <div class="mt-6 text-sm">
+                    <p><strong>Place:</strong> Manipal</p>
+                    <p><strong>Date:</strong> ____________________</p>
+                    <div class="mt-6"><strong>Signature:</strong> ____________________</div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- ========================= Footer ========================= -->
+<footer class="bg-gray-900 text-gray-300 py-12 no-print">
+    <div class="container mx-auto px-6">
+        <div class="flex flex-col md:flex-row justify-between items-center">
+            <div class="mb-6 md:mb-0">
+                <a href="?page=home" class="text-2xl font-bold text-white">V S.</a>
+                <p class="mt-2">Building digital experiences that matter.</p>
+            </div>
+
+            <div class="flex flex-col items-center md:items-end">
+                <div class="flex space-x-6 mb-4">
+                    <a href="?page=home" class="hover:text-white transition">Home</a>
+                    <a href="?page=about" class="hover:text-white transition">About</a>
+                    <a href="?page=skills" class="hover:text-white transition">Skills</a>
+                    <a href="?page=projects" class="hover:text-white transition">Projects</a>
+                    <a href="?page=contact" class="hover:text-white transition">Contact</a>
+                    <a href="?page=resume" class="hover:text-white transition">Resume</a>
+                    <a href="?page=biodata" class="hover:text-white transition">Bio-Data</a>
+                </div>
+                <p>&copy; 2025 V SUHAAN ACHARYA. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- Back to Top Button -->
+<button id="back-to-top" class="fixed bottom-8 right-8 w-12 h-12 bg-primary text-white rounded-full shadow-lg flex items-center justify-center opacity-0 invisible transition-all no-print">
+    <i class="fas fa-arrow-up"></i>
+</button>
+
+<!-- ========================= Scripts ========================= -->
+<script>
+    // ---------- Mobile menu ----------
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    mobileMenuButton.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+    });
+
+    // ---------- Theme toggle ----------
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeToggleMobile = document.getElementById('theme-toggle-mobile');
+
+    function toggleTheme() {
+        document.documentElement.classList.toggle('dark');
+        localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    }
+
+    if (themeToggle) themeToggle.addEventListener('click', toggleTheme);
+    if (themeToggleMobile) themeToggleMobile.addEventListener('click', toggleTheme);
+
+    if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+    }
+
+    // ---------- Smooth scroll for in-page hashes ----------
+    document.addEventListener('click', function(e) {
+        const a = e.target.closest('a');
+        if (!a) return;
+        const href = a.getAttribute('href') || '';
+        if (href.startsWith('#')) {
+            e.preventDefault();
+            const target = document.querySelector(href);
+            if (target) {
+                const headerOffset = 80;
+                const elementPosition = target.getBoundingClientRect().top + window.pageYOffset;
+                const offsetPosition = elementPosition - headerOffset;
+                window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+                if (!mobileMenu.classList.contains('hidden')) mobileMenu.classList.add('hidden');
+            }
+        }
+    });
+
+    // ---------- Back to top ----------
+    const backToTopButton = document.getElementById('back-to-top');
+    window.addEventListener('scroll', () => {
+        if (window.pageYOffset > 300) {
+            backToTopButton.classList.remove('opacity-0','invisible');
+            backToTopButton.classList.add('opacity-100','visible');
+        } else {
+            backToTopButton.classList.remove('opacity-100','visible');
+            backToTopButton.classList.add('opacity-0','invisible');
+        }
+    });
+    backToTopButton.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    // ---------- Contact form ----------
+    const contactForm = document.getElementById('contact-form');
+    if (contactForm) {
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const subject = document.getElementById('subject').value;
+            const message = document.getElementById('message').value;
+            console.log({ name, email, subject, message });
+            alert('Thank you for your message! I will get back to you soon.');
+            contactForm.reset();
+        });
+    }
+
+    // ---------- Skill bar animate ----------
+    const skillBars = document.querySelectorAll('.skill-bar-fill');
+    const animateSkillBars = () => {
+        skillBars.forEach(bar => {
+            const rect = bar.getBoundingClientRect();
+            const isVisible = (rect.top <= window.innerHeight * 0.9);
+            if (isVisible) {
+                // The width text is like "95%", so directly set
+                bar.style.width = bar.parentElement.previousElementSibling.lastElementChild.textContent;
+            }
+        });
+    };
+    animateSkillBars();
+    window.addEventListener('scroll', animateSkillBars);
+
+    // ---------- Simple JS routing using ?page=... ----------
+    function scrollToSectionWithinHome(sectionId) {
+        const target = document.getElementById(sectionId);
+        if (!target) return;
+        // header offset
+        const headerOffset = 80;
+        const elementPosition = target.getBoundingClientRect().top + window.pageYOffset;
+        const offsetPosition = elementPosition - headerOffset;
+        // Use smooth scroll
+        window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+    }
+
+    function showPageFromQuery() {
+        const url = new URL(window.location.href);
+        const page = (url.searchParams.get('page') || 'home').toLowerCase();
+
+        // hide all .page sections
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+
+        // map pages to ids
+        const map = {
+            'home': 'page-home',
+            'about': 'page-home',
+            'skills': 'page-home',
+            'projects': 'page-home',
+            'contact': 'page-home',
+            'resume': 'page-resume',
+            'biodata': 'page-biodata'
+        };
+
+        const idToShow = map[page] || 'page-home';
+        const el = document.getElementById(idToShow);
+        if (el) {
+            el.classList.add('active');
+
+            // If page is one of the in-page sections, scroll to it after a tiny delay to ensure layout is shown
+            const inPageSections = ['about', 'skills', 'projects', 'contact', 'home'];
+            if (inPageSections.includes(page)) {
+                // wait a tick so the view is active (use setTimeout)
+                setTimeout(() => {
+                    // scroll to appropriate section id only if exists inside page-home
+                    scrollToSectionWithinHome(page);
+                }, 60);
+            } else {
+                // scroll to top for separate pages
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            }
+        }
+
+        // For convenience: highlight current nav link (simple)
+        document.querySelectorAll('nav a, footer a').forEach(a => {
+            a.classList.remove('font-bold', 'underline');
+            const href = a.getAttribute('href') || '';
+            // match ?page=xxx or fragment
+            if (href.includes(`?page=${page}`) || (page === 'home' && href.includes('?page=home'))) {
+                a.classList.add('font-bold');
+            }
+        });
+    }
+
+    // Run routing on load and when history changes
+    showPageFromQuery();
+    window.addEventListener('popstate', showPageFromQuery);
+
+    // Intercept clicks on internal links that use ?page= to update history
+    document.addEventListener('click', function(e) {
+        const a = e.target.closest('a');
+        if (!a) return;
+        const href = a.getAttribute('href') || '';
+
+        // handle ?page= links (internal routing)
+        if (href.startsWith('?page=')) {
+            e.preventDefault();
+            history.pushState({}, '', href);
+            showPageFromQuery();
+            if (!mobileMenu.classList.contains('hidden')) mobileMenu.classList.add('hidden');
+            return;
+        }
+
+        // For anchor hashes (like #about) allow default behavior handled earlier
+    });
+
+    // ---------- Download Resume as PDF (client-side) ----------
+    const downloadBtn = document.getElementById('download-resume');
+    if (downloadBtn) {
+        downloadBtn.addEventListener('click', async () => {
+            // Use html2canvas to capture
+            const resumeEl = document.getElementById('resume-content');
+            if (!resumeEl) { alert('Resume content not found'); return; }
+
+            // Temporarily expand width for capture (ensures good PDF width)
+            const originalWidth = resumeEl.style.width;
+            resumeEl.style.width = '900px';
+
+            try {
+                const canvas = await html2canvas(resumeEl, { scale: 2, useCORS: true });
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jspdf.jsPDF('p', 'pt', 'a4');
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                pdf.addImage(imgData, 'PNG', 20, 20, pdfWidth - 40, pdfHeight - 40);
+                pdf.save('V_Suhaaan_Acharya_Resume.pdf');
+            } catch (err) {
+                console.error(err);
+                alert('Error creating PDF. You can also print the page (Ctrl+P) as a fallback.');
+            } finally {
+                resumeEl.style.width = originalWidth;
+            }
+        });
+    }
+
+    // Ensure initial link behavior (when user directly opens ?page=something)
+    (function handleDirectQueryLinks() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('page')) {
+            // nothing else to do; showPageFromQuery already ran
+        }
+    })();
+
+    // Accessibility: allow keyboard to close mobile menu with Esc
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !mobileMenu.classList.contains('hidden')) {
+            mobileMenu.classList.add('hidden');
+        }
+    });
+</script>
+
+</body>
+</html>
